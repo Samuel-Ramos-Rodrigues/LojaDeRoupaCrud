@@ -6,14 +6,14 @@
 
 Aplicação desenvolvida em **ASP.NET Core MVC** utilizando **C#**, **Entity Framework Core**, **SQL Server** e **ASP.NET Core Identity** para autenticação de usuários.
 
-![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?style=for-the-badge\&logo=dotnet\&logoColor=white)
-![C#](https://img.shields.io/badge/C%23-Language-239120?style=for-the-badge\&logo=csharp\&logoColor=white)
-![ASP.NET Core MVC](https://img.shields.io/badge/ASP.NET_Core-MVC-5C2D91?style=for-the-badge\&logo=dotnet)
-![Identity](https://img.shields.io/badge/ASP.NET_Core-Identity-512BD4?style=for-the-badge\&logo=dotnet\&logoColor=white)
+![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
+![C#](https://img.shields.io/badge/C%23-Language-239120?style=for-the-badge&logo=csharp&logoColor=white)
+![ASP.NET Core MVC](https://img.shields.io/badge/ASP.NET_Core-MVC-5C2D91?style=for-the-badge&logo=dotnet)
+![Identity](https://img.shields.io/badge/ASP.NET_Core-Identity-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
 ![Entity Framework Core](https://img.shields.io/badge/Entity_Framework_Core-512BD4?style=for-the-badge)
-![SQL Server](https://img.shields.io/badge/SQL_Server-CC2927?style=for-the-badge\&logo=microsoftsqlserver\&logoColor=white)
-![Bootstrap](https://img.shields.io/badge/Bootstrap-7952B3?style=for-the-badge\&logo=bootstrap\&logoColor=white)
-![Visual Studio](https://img.shields.io/badge/Visual_Studio-5C2D91?style=for-the-badge\&logo=visualstudio\&logoColor=white)
+![SQL Server](https://img.shields.io/badge/SQL_Server-CC2927?style=for-the-badge&logo=microsoftsqlserver&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)
+![Visual Studio](https://img.shields.io/badge/Visual_Studio-5C2D91?style=for-the-badge&logo=visualstudio&logoColor=white)
 
 </div>
 
@@ -45,9 +45,12 @@ O sistema trabalha com as seguintes entidades:
 * 👤 Clientes
 * 👨‍💼 Funcionários
 * 👕 Produtos
+* 🏷️ Marcas
 * 🛒 Vendas
 
 A aplicação permite cadastrar, consultar, editar e excluir registros, mantendo as informações armazenadas em um banco de dados **SQL Server** através do **Entity Framework Core**.
+
+Os produtos possuem relacionamento com as marcas cadastradas no sistema.
 
 O projeto também utiliza o **ASP.NET Core Identity** para implementar o sistema de cadastro, login e autenticação de usuários.
 
@@ -78,6 +81,16 @@ O projeto também utiliza o **ASP.NET Core Identity** para implementar o sistema
 ✅ Edição de Produtos
 
 ✅ Exclusão de Produtos
+
+✅ Relacionamento de Produtos com Marcas
+
+✅ Cadastro de Marcas
+
+✅ Listagem de Marcas
+
+✅ Edição de Marcas
+
+✅ Exclusão de Marcas
 
 ✅ Cadastro de Vendas
 
@@ -141,10 +154,9 @@ As informações relacionadas à autenticação são armazenadas no banco de dad
 O projeto utiliza pacotes do ecossistema **ASP.NET Core** e **Entity Framework Core**, como:
 
 * Microsoft.AspNetCore.Identity.EntityFrameworkCore
-* Microsoft.EntityFrameworkCore
+* Microsoft.AspNetCore.Identity.UI
 * Microsoft.EntityFrameworkCore.SqlServer
 * Microsoft.EntityFrameworkCore.Tools
-* Microsoft.EntityFrameworkCore.Design
 * Microsoft.VisualStudio.Web.CodeGeneration.Design
 
 ---
@@ -161,12 +173,15 @@ As principais entidades do sistema são:
 Cliente
 Funcionario
 Produto
+Marca
 Venda
 ```
 
 Cada entidade possui sua respectiva tabela no banco de dados, permitindo armazenar e gerenciar as informações necessárias para o funcionamento da loja.
 
-Além das tabelas do sistema, o banco também pode possuir as tabelas utilizadas pelo **ASP.NET Core Identity**, como:
+Os **Produtos** possuem relacionamento com as **Marcas** cadastradas no sistema.
+
+Além das tabelas do sistema, o banco também possui as tabelas utilizadas pelo **ASP.NET Core Identity**, como:
 
 ```text
 AspNetUsers
@@ -186,12 +201,6 @@ Para aplicar as migrations, execute:
 Update-Database
 ```
 
-Caso o projeto possua mais de um `DbContext`, especifique o contexto desejado:
-
-```powershell
-Update-Database -Context NomeDoContext
-```
-
 ---
 
 # ▶️ Como Executar
@@ -199,7 +208,7 @@ Update-Database -Context NomeDoContext
 ## 1. Clone o projeto
 
 ```bash
-git clone https://github.com/arthurfsgb-bit/LojaDeRoupaCrud.git
+git clone https://github.com/Samuel-Ramos-Rodrigues/LojaDeRoupaCrud.git
 ```
 
 ---
@@ -225,7 +234,7 @@ Exemplo:
 ```json
 {
   "ConnectionStrings": {
-    "conexao": "Server=SEU_SERVIDOR;Database=DBLojaDeRoupa;Trusted_Connection=True;TrustServerCertificate=True"
+    "LojaDeRoupaCrudContextConnection": "Server=SEU_SERVIDOR;Database=DBLojaRoupaCrud;User Id=SEU_USUARIO;Password=SUA_SENHA;TrustServerCertificate=True"
   }
 }
 ```
@@ -239,14 +248,6 @@ Abra o **Console do Gerenciador de Pacotes** no Visual Studio e execute:
 ```powershell
 Update-Database
 ```
-
-Caso existam dois contextos, um para o CRUD e outro para o Identity, utilize o parâmetro:
-
-```powershell
-Update-Database -Context NomeDoContext
-```
-
-para aplicar as migrations de cada contexto.
 
 ---
 
@@ -273,26 +274,31 @@ LojaDeRoupaCrud
 │   └── Identity
 │
 ├── Controllers
-│   ├── ClientesController.cs
-│   ├── FuncionariosController.cs
-│   ├── ProdutosController.cs
-│   └── VendasController.cs
+│   ├── ClienteController.cs
+│   ├── FuncionarioController.cs
+│   ├── HomeController.cs
+│   ├── MarcaController.cs
+│   ├── ProdutoController.cs
+│   └── VendaController.cs
 │
 ├── Models
 │   ├── Cliente.cs
-│   ├── Funcionario.cs
-│   ├── Produto.cs
-│   ├── Venda.cs
-│   └── LojaContext.cs
+│   ├── ErrorViewModel.cs
+│   ├── Funcionarios.cs
+│   ├── Marca.cs
+│   ├── Produtos.cs
+│   └── Venda.cs
 │
 ├── Migrations
 │
 ├── Views
-│   ├── Clientes
-│   ├── Funcionarios
-│   ├── Produtos
-│   ├── Vendas
-│   └── Shared
+│   ├── Cliente
+│   ├── Funcionario
+│   ├── Home
+│   ├── Marca
+│   ├── Produto
+│   ├── Shared
+│   └── Venda
 │
 ├── wwwroot
 │   ├── css
@@ -321,7 +327,7 @@ Este projeto foi desenvolvido com o propósito de praticar:
 * Razor
 * Entity Framework Core
 * SQL Server
-* Code First
+* Relacionamentos entre entidades
 * Migrations
 * DbContext
 * ASP.NET Core Identity
